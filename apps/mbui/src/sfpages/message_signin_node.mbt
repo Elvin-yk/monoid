@@ -437,7 +437,8 @@ fn signin_foot_node(v : @view.View, core : @settings.Core, station : String, ask
               |> ignore
               if parts.length() == 2 {
                 r.box(fn(w) {
-                  // Let one_of measure both buttons before it chooses this row.
+                  // Measure the buttons at their natural width, then fill the card if this row fits.
+                  w.grow(Is(1.0)) |> ignore
                   w.box(fn(o) {
                     @sf.style_node(o, fn() { signin_over_keep_plain })
                     keep_over_chooser(o)

@@ -3,6 +3,21 @@
 // code field over the buttons keeps both its ends and its words in line with theirs.
 
 ///|
+fn assert_signin_action_insets(
+  t : @ui.Tester,
+  first : (Double, Double, Double, Double),
+  last : (Double, Double, Double, Double),
+) -> Unit raise {
+  let card = t.drawn_rect_corners().iter().find_first(fn(r) {
+    r.5.0 > 0.0 && r.0 < first.0 && r.1 < first.1 && r.1 + r.3 > first.1 + first.3 &&
+    r.0 + r.2 > first.0 + first.2
+  }).unwrap()
+  let left = first.0 - card.0
+  let right = card.0 + card.2 - last.0 - last.2
+  assert_true((left - right).abs() < 0.01, msg="sign-in card action insets: left=\{left}, right=\{right}")
+}
+
+///|
 test "a sign-in card's first action starts at its title on a wide card and fills the bottom symmetrically on a narrow card" {
   let calls : Array[Made] = []
   let t = cards_core(calls, mode="chat-signin", autofill=true)
@@ -11,6 +26,7 @@ test "a sign-in card's first action starts at its title on a wide card and fills
   let second = t.get(Button, label="在画面中登录").rect
   assert_true((first.1 - second.1).abs() < 0.01, msg="narrow pills share one row: \{first.1}, \{second.1}")
   assert_true(second.0 > first.0 + first.2, msg="narrow pills do not overlap: \{first.0 + first.2}, \{second.0}")
+  assert_signin_action_insets(t, first, second)
   // On a wide card, the first action starts directly under the title, and the choice sits at the bottom-right corner.
   t.resize(960.0, 640.0)
   let (title_x, _, _, _) = t.rect_of("登录 github.com").unwrap()
@@ -113,6 +129,7 @@ test "English sign-in actions wrap inside a narrow card and share a row when it 
     let primary = t.get(Button, label="Sign in with password manager").rect
     let screen = t.get(Button, label="Sign in on screen").rect
     if width == 480.0 {
+      assert_signin_action_insets(t, primary, screen)
       assert_true((primary.1 - screen.1).abs() < 0.01 && primary.0 + primary.2 <= screen.0)
     } else {
       assert_true(screen.1 + screen.3 <= primary.1, msg="primary action stays on the bottom row at \{width}")
